@@ -1,17 +1,17 @@
 #include "klibrary.h"
 
-kl::Date::Date(bool local_time)
+kl::Date::Date(ch::system_clock::duration duration, bool local_time)
 {
     std::tm date_now{};
-    time_t current_time = std::time(nullptr);
-    (local_time ? localtime_s : gmtime_s)(&date_now, &current_time);
+    const time_t duration_seconds = ch::duration_cast<ch::seconds>(duration).count();
+    (local_time ? localtime_s : gmtime_s)(&date_now, &duration_seconds);
     year = date_now.tm_year + 1900;
     month = date_now.tm_mon + 1;
     day = date_now.tm_mday;
     hour = date_now.tm_hour;
     minute = date_now.tm_min;
     second = date_now.tm_sec;
-    milisecond = int(ch::duration_cast<ch::milliseconds>(ch::system_clock::now().time_since_epoch()).count() % 1000);
+    milisecond = int(ch::duration_cast<ch::milliseconds>(duration).count() % 1000);
 }
 
 float kl::Date::year_perc() const

@@ -14,7 +14,7 @@ struct Date
     int second = 0;
     int milisecond = 0;
 
-    Date(bool local_time = true);
+    Date(ch::system_clock::duration duration = ch::system_clock::now().time_since_epoch(), bool local_time = true);
 
     float year_perc() const;
     float day_perc() const;
