@@ -78,8 +78,9 @@ struct Image
 
 namespace kl
 {
+void take_screenshot(Image& image);
 Image take_screenshot();
-}
+} // namespace kl
 
 namespace kl
 {

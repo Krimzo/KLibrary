@@ -414,26 +414,28 @@ bool kl::Image::save_to_file(std::wstring_view filepath, ImageType type) const
     return false;
 }
 
-kl::Image kl::take_screenshot()
+void kl::take_screenshot(Image& image)
 {
-    HDC screen_dc = GetDC(nullptr);
-    HDC memory_dc = CreateCompatibleDC(screen_dc);
+    const HDC screen_dc = GetDC(nullptr);
+    const int width = GetDeviceCaps(screen_dc, HORZRES);
+    const int height = GetDeviceCaps(screen_dc, VERTRES);
 
-    int width = GetDeviceCaps(screen_dc, HORZRES);
-    int height = GetDeviceCaps(screen_dc, VERTRES);
+    const HDC memory_dc = CreateCompatibleDC(screen_dc);
+    const HBITMAP bitmap = CreateCompatibleBitmap(screen_dc, width, height);
+    SelectObject(memory_dc, bitmap);
 
-    HBITMAP bitmap = CreateCompatibleBitmap(screen_dc, width, height);
-    HBITMAP old_bitmap = (HBITMAP)SelectObject(memory_dc, bitmap);
-
+    image.resize(int2{width, height});
     BitBlt(memory_dc, 0, 0, width, height, screen_dc, 0, 0, SRCCOPY);
-    bitmap = (HBITMAP)SelectObject(memory_dc, old_bitmap);
-
-    Image result{int2{width, height}};
-    GetBitmapBits(bitmap, width * height * (LONG)sizeof(RGB), result.ptr());
+    GetBitmapBits(bitmap, width * height * (LONG)sizeof(RGB), image.ptr());
 
     DeleteDC(memory_dc);
-    DeleteDC(screen_dc);
-    DeleteObject(old_bitmap);
     DeleteObject(bitmap);
+    ReleaseDC(nullptr, screen_dc);
+}
+
+kl::Image kl::take_screenshot()
+{
+    Image result;
+    take_screenshot(result);
     return result;
 }
